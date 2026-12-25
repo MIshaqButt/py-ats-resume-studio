@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "py-ats-resume-studio"
+version = "1.0.0"
+description = "Open-source ATS Resume Scorer & Quantified Bullet Optimizer comparing CVs against job descriptions with zero external dependencies and an interactive dark-mode studio UI."
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "Muhammad Ishaq Butt", email = "ishaq.info1@gmail.com" }]
+requires-python = ">=3.10"
+keywords = ["ats", "resume", "python", "nlp", "career", "job-search", "cli", "open-source"]
+
+[project.scripts]
+py-ats-resume-studio = "ats_resume_studio.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
