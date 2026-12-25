@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>py-ats-resume-studio — ATS Resume Scorer</title>
+  <style>
+    :root { --bg: #090d16; --card: #111827; --border: #1f2937; --accent: #38bdf8; --ok: #10b981; --warn: #f59e0b; --text: #f3f4f6; --muted: #9ca3af; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: var(--bg); color: var(--text); padding: 28px; }
+    .wrap { max-width: 1080px; margin: 0 auto; }
+    h1 { margin: 0 0 6px; font-size: 28px; }
+    .sub { color: var(--muted); margin: 0 0 22px; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    textarea { width: 100%; height: 220px; background: var(--card); color: var(--text); border: 1px solid var(--border); border-radius: 12px; padding: 12px; font-size: 13px; }
+    button { margin-top: 14px; background: var(--accent); color: #05131f; border: 0; padding: 11px 22px; border-radius: 10px; font-weight: 700; cursor: pointer; }
+    .score-card { margin-top: 22px; background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 20px; }
+    .big { font-size: 46px; font-weight: 800; color: var(--ok); }
+    .chip { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 12px; margin: 3px; }
+    .hit { background: rgba(16,185,129,.18); color: #6ee7b7; }
+    .miss { background: rgba(245,158,11,.18); color: #fcd34d; }
+    @media (max-width: 760px) { .grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>py-ats-resume-studio</h1>
+    <p class="sub">Day 14/14 Open-Source Sprint Finale — Zero-dependency ATS Resume Scorer &amp; Keyword Analyzer</p>
+    <div class="grid">
+      <div><label>Resume Text</label><textarea id="resume"></textarea></div>
+      <div><label>Job Description</label><textarea id="jd"></textarea></div>
+    </div>
+    <button onclick="analyze()">Score Resume</button>
+    <div class="score-card" id="out" style="display:none"></div>
+  </div>
+  <script>
+    const STOP = new Set(["a","an","and","are","as","at","be","by","for","from","has","have","in","is","it","of","on","or","our","that","the","to","will","with","you","your","we","their","this","using","work","team","years","year","experience","strong","ability","build","role","looking","across","high"]);
+    const tokens = (s) => (s.toLowerCase().match(/[a-z0-9][a-z0-9+.#-]*/g) || []).map(x => x.replace(/^[.-]+|[.-]+$/g, "")).filter(x => x.length >= 2 && !STOP.has(x) && !/^\d+$/.test(x));
+    function analyze() {
+      const r = document.getElementById("resume").value;
+      const jd = document.getElementById("jd").value;
+      const counts = {};
+      tokens(jd).forEach(t => counts[t] = (counts[t] || 0) + 1);
+      const kws = Object.entries(counts).sort((a,b) => b[1]-a[1] || a[0].localeCompare(b[0])).slice(0,24).map(x => x[0]);
+      const rl = r.toLowerCase();
+      const rt = new Set(tokens(rl));
+      const matched = kws.filter(k => rt.has(k) || rl.includes(k));
+      const missing = kws.filter(k => !matched.includes(k));
+      const kwScore = kws.length ? Math.round((matched.length / kws.length) * 100) : 100;
+      const out = document.getElementById("out");
+      out.style.display = "block";
+      out.innerHTML = `<div class="big">${kwScore}% Keyword Match</div>
+        <h3>Matched (${matched.length})</h3>${matched.map(k => `<span class="chip hit">${k}</span>`).join("")}
+        <h3>Missing (${missing.length})</h3>${missing.map(k => `<span class="chip miss">${k}</span>`).join("")}`;
+    }
+    document.getElementById("resume").value = "Summary\nSenior Flutter & Full-Stack Engineer with 39+ apps shipped.\n\nExperience\n- Architected Flutter & NestJS APIs serving 120K+ users.\n- Reduced crash rate by 42% with CI checks.\n\nSkills\nFlutter, Dart, TypeScript, Next.js, NestJS, Python, FastAPI, Docker, PostgreSQL, Redis, CI/CD";
+    document.getElementById("jd").value = "Senior Engineer skilled in Flutter, Dart, TypeScript, Next.js, NestJS, Python, FastAPI, PostgreSQL, Redis, Docker, Kubernetes, GraphQL, and CI/CD.";
+  </script>
+</body>
+</html>
